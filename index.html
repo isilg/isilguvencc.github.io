@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instagram Story Reply Recommendation App</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      color: #222;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-radius: 32px;
+      padding: 34px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #d62976, #962fbf);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      letter-spacing: 0.3px;
+    }
+
+    h1 {
+      font-size: 34px;
+      margin: 0 0 12px;
+      line-height: 1.1;
+    }
+
+    .intro {
+      color: #555;
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    .section {
+      background: #fff;
+      border-radius: 24px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.07);
+    }
+
+    .section h2 {
+      font-size: 18px;
+      margin: 0 0 14px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      border: none;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: #f2f2f2;
+      color: #222;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      background: #eadcff;
+    }
+
+    button.active {
+      color: white;
+      background: linear-gradient(135deg, #d62976, #962fbf, #4f5bd5);
+      box-shadow: 0 8px 18px rgba(150, 47, 191, 0.35);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .result {
+      background: linear-gradient(135deg, #fff4fb, #f3f0ff);
+      border: 2px solid #f0d7ff;
+      padding: 24px;
+      border-radius: 26px;
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    .result h2 {
+      text-align: center;
+      margin-top: 0;
+      font-size: 24px;
+    }
+
+    .result p {
+      background: white;
+      padding: 12px 14px;
+      border-radius: 14px;
+      margin: 10px 0;
+      font-size: 15px;
+    }
+
+    .highlight {
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 16px;
+      color: #d62976;
+    }
+
+    .reset {
+      margin-top: 18px;
+      background: #222;
+      color: white;
+      width: 100%;
+      font-weight: bold;
+    }
+
+    @media (max-width: 600px) {
+      .buttons {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+
+      .container {
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="badge">Instagram Reply Helper</div>
+
+    <h1>Story Reply Recommendation App</h1>
+
+    <p class="intro">
+      Choose the situation, story type, and mood. The app gives a quick reply recommendation for users who overthink Instagram story replies.
+    </p>
+
+    <div class="section">
+      <h2>1. Who posted the story?</h2>
+      <div class="buttons">
+        <button onclick="chooseUser('C', this)">Crush</button>
+        <button onclick="chooseUser('E', this)">Ex</button>
+        <button onclick="chooseUser('S', this)">Situationship</button>
+      </div>
+    </div>
+
+    <div class="section hidden" id="storySection">
+      <h2>2. What type of story is it?</h2>
+      <div class="buttons">
+        <button onclick="chooseStory('SF', this)">Selfie</button>
+        <button onclick="chooseStory('SQ', this)">Sad Quote</button>
+        <button onclick="chooseStory('CF', this)">Close Friends</button>
+      </div>
+    </div>
+
+    <div class="section hidden" id="moodSection">
+      <h2>3. What is the mood?</h2>
+      <div class="buttons">
+        <button onclick="chooseMood('F', this)">Funny</button>
+        <button onclick="chooseMood('FL', this)">Flirty</button>
+        <button onclick="chooseMood('SR', this)">Serious</button>
+      </div>
+    </div>
+
+    <div class="result hidden" id="result">
+      <h2>Your Recommendation</h2>
+      <p><strong>User Type:</strong> <span id="userResult"></span></p>
+      <p><strong>Story Type:</strong> <span id="storyResult"></span></p>
+      <p><strong>Mood:</strong> <span id="moodResult"></span></p>
+      <p><strong>Reply Type:</strong> <span id="replyResult"></span></p>
+      <p><strong>Advice:</strong> <span id="adviceResult"></span></p>
+      <div class="highlight" id="finalLine"></div>
+    </div>
+
+    <button class="reset" onclick="resetApp()">Start Again</button>
+  </div>
+
+  <script>
+    let userType = "";
+    let storyType = "";
+    let mood = "";
+
+    const labels = {
+      C: "Crush",
+      E: "Ex",
+      S: "Situationship",
+      SF: "Selfie",
+      SQ: "Sad Quote",
+      CF: "Close Friends",
+      F: "Funny",
+      FL: "Flirty",
+      SR: "Serious"
+    };
+
+    const recommendations = {
+      "C-SF-F": ["Funny Reply", "Use Emoji"],
+      "C-SF-FL": ["Flirty Reply", "Be Confident"],
+      "C-SF-SR": ["Supportive Reply", "Keep It Short"],
+
+      "C-SQ-F": ["Supportive Reply", "Use Emoji"],
+      "C-SQ-FL": ["Flirty Reply", "Use Emoji"],
+      "C-SQ-SR": ["Dry Reply", "Do Not Double Text"],
+
+      "C-CF-F": ["Funny Reply", "Use Emoji"],
+      "C-CF-FL": ["Flirty Reply", "Be Confident"],
+      "C-CF-SR": ["Dry Reply", "Keep It Short"],
+
+      "E-SF-F": ["Dry Reply", "Use Emoji"],
+      "E-SF-FL": ["Flirty Reply", "Be Confident"],
+      "E-SF-SR": ["No Reply", "Keep Distance"],
+
+      "E-SQ-F": ["Funny Reply", "Keep Distance"],
+      "E-SQ-FL": ["Dry Reply", "Keep It Short"],
+      "E-SQ-SR": ["No Reply", "Be Confident"],
+
+      "E-CF-F": ["Funny Reply", "Keep It Short"],
+      "E-CF-FL": ["Flirty Reply", "Do Not Double Text"],
+      "E-CF-SR": ["No Reply", "Keep Distance"],
+
+      "S-SF-F": ["Funny Reply", "Do Not Double Text"],
+      "S-SF-FL": ["Flirty Reply", "Do Not Double Text"],
+      "S-SF-SR": ["Dry Reply", "Keep It Short"],
+
+      "S-SQ-F": ["Supportive Reply", "Use Emoji"],
+      "S-SQ-FL": ["Flirty Reply", "Keep It Short"],
+      "S-SQ-SR": ["Dry Reply", "Do Not Double Text"],
+
+      "S-CF-F": ["Funny Reply", "Use Emoji"],
+      "S-CF-FL": ["Flirty Reply", "Use Emoji"],
+      "S-CF-SR": ["Dry Reply", "Be Confident"]
+    };
+
+    function chooseUser(value, button) {
+      userType = value;
+      storyType = "";
+      mood = "";
+
+      setActive(button);
+      document.getElementById("storySection").classList.remove("hidden");
+      document.getElementById("moodSection").classList.add("hidden");
+      document.getElementById("result").classList.add("hidden");
+    }
+
+    function chooseStory(value, button) {
+      storyType = value;
+      mood = "";
+
+      setActive(button);
+      document.getElementById("moodSection").classList.remove("hidden");
+      document.getElementById("result").classList.add("hidden");
+    }
+
+    function chooseMood(value, button) {
+      mood = value;
+      setActive(button);
+      showResult();
+    }
+
+    function showResult() {
+      const key = userType + "-" + storyType + "-" + mood;
+      const recommendation = recommendations[key];
+
+      document.getElementById("userResult").textContent = labels[userType];
+      document.getElementById("storyResult").textContent = labels[storyType];
+      document.getElementById("moodResult").textContent = labels[mood];
+      document.getElementById("replyResult").textContent = recommendation[0];
+      document.getElementById("adviceResult").textContent = recommendation[1];
+      document.getElementById("finalLine").textContent = recommendation[0] + " + " + recommendation[1];
+
+      document.getElementById("result").classList.remove("hidden");
+    }
+
+    function setActive(button) {
+      const buttons = button.parentElement.querySelectorAll("button");
+      buttons.forEach(btn => btn.classList.remove("active"));
+      button.classList.add("active");
+    }
+
+    function resetApp() {
+      userType = "";
+      storyType = "";
+      mood = "";
+
+      document.getElementById("storySection").classList.add("hidden");
+      document.getElementById("moodSection").classList.add("hidden");
+      document.getElementById("result").classList.add("hidden");
+
+      const allButtons = document.querySelectorAll("button");
+      allButtons.forEach(btn => btn.classList.remove("active"));
+    }
+  </script>
+</body>
+</html>
